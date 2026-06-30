@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Portfolio Deck | Post-Production Specialist</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome untuk Icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --------------------------------------------------
+           1. ROOT VARIABLES & BASIC RESET
+           -------------------------------------------------- */
+        :root {
+            --bg-dark: #0a0a0c;
+            --bg-card: #121216;
+            --bg-card-hover: #181822;
+            --primary: #00ffa3;
+            --primary-glow: rgba(0, 255, 163, 0.15);
+            --primary-dark: #02b373;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-color: rgba(255, 255, 255, 0.07);
+            --transition-speed: 0.4s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* --------------------------------------------------
+           2. DECORATIVE GRADIENTS
+           -------------------------------------------------- */
+        .glow-effect {
+            position: absolute;
+            width: 45vw;
+            height: 45vw;
+            background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+            top: -15%;
+            right: -10%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .glow-effect-bottom {
+            position: absolute;
+            width: 35vw;
+            height: 35vw;
+            background: radial-gradient(circle, rgba(0, 255, 163, 0.05) 0%, transparent 70%);
+            bottom: -10%;
+            left: -10%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* --------------------------------------------------
+           3. PRESENTATION HEADER & PROGRESS BAR
+           -------------------------------------------------- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 48px;
+            z-index: 10;
+            background: linear-gradient(to bottom, rgba(10,10,12,0.8), transparent);
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: -0.5px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        .logo-badge {
+            background: rgba(0, 255, 163, 0.1);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 20;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-dark), var(--primary));
+            width: 0%;
+            transition: width var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* --------------------------------------------------
+           4. SLIDES VIEWER & LAYOUT STRUCTURE
+           -------------------------------------------------- */
+        .presentation-frame {
+            flex-grow: 1;
+            position: relative;
+            width: 100%;
+            height: calc(100vh - 160px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 5;
+            padding: 0 48px;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            max-width: 1200px;
+            height: 90%;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 64px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(30px) scale(0.98);
+            pointer-events: none;
+            transition: opacity var(--transition-speed) ease,
+                        transform var(--transition-speed) cubic-bezier(0.34, 1.56, 0.64, 1);
+            overflow: hidden;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: all;
+        }
+
+        /* Slide grid systems */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 48px;
+            height: 100%;
+            align-items: center;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        /* --------------------------------------------------
+           5. REUSABLE COMPONENTS & TYPOGRAPHY
+           -------------------------------------------------- */
+        h1, h2, h3, h4 {
+            font-family: 'Space Grotesk', sans-serif;
+            color: #fff;
+        }
+
+        /* Slide dividers */
+        .slide-divider {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .slide-divider .level-tag {
+            color: var(--primary);
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            display: inline-block;
+        }
+
+        .slide-divider h2 {
+            font-size: 3.5rem;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            font-weight: 700;
+        }
+
+        .slide-divider h2 span {
+            color: var(--primary);
+        }
+
+        .slide-divider hr {
+            border: none;
+            height: 3px;
+            width: 80px;
+            background: var(--primary);
+            margin: 24px auto;
+        }
+
+        .slide-divider p {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            line-height: 1.6;
+        }
+
+        /* Standard slide layout headers */
+        .slide-header {
+            margin-bottom: 32px;
+        }
+
+        .slide-tag {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .slide-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .slide-title span {
+            color: var(--primary);
+        }
+
+        p {
+            font-size: 1.05rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+        }
+
+        strong {
+            color: #fff;
+        }
+
+        /* Cards/Tiles */
+        .card-tile {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 32px;
+            transition: all var(--transition-speed) ease;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card-tile:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(0, 255, 163, 0.3);
+            transform: translateY(-5px);
+        }
+
+        .card-tile .icon-box {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: rgba(0, 255, 163, 0.08);
+            border: 1px solid rgba(0, 255, 163, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 1.35rem;
+        }
+
+        .card-tile h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .card-tile p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Badges list */
+        .badge-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .badge {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge i {
+            color: var(--primary);
+        }
+
+        /* SVG visual container */
+        .visual-container {
+            width: 100%;
+            height: 100%;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .abstract-graphic {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 255, 163, 0.03) 0%, rgba(0, 0, 0, 0.5) 100%);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Professional table style */
+        .workflow-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        .workflow-table th {
+            text-align: left;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--primary);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .workflow-table td {
+            padding: 18px 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.95rem;
+        }
+
+        .workflow-table tr:hover td {
+            background: rgba(255, 255, 255, 0.01);
+            color: #fff;
+        }
+
+        /* Quote component */
+        .quote-box {
+            position: relative;
+            padding-left: 40px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .quote-box p {
+            font-size: 1.35rem;
+            font-style: italic;
+            color: #fff;
+            line-height: 1.6;
+        }
+
+        /* --------------------------------------------------
+           6. PRESENTATION FOOTER & NAVIGATION CONTROLS
+           -------------------------------------------------- */
+        footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 48px;
+            z-index: 10;
+            background: linear-gradient(to top, rgba(10,10,12,0.8), transparent);
+        }
+
+        .slide-counter-badge {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+
+        .slide-counter-badge span {
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .nav-controls {
+            display: flex;
+            gap: 16px;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: var(--bg-dark);
+            box-shadow: 0 0 15px var(--primary-glow);
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* Help prompt */
+        .nav-tip {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            align-self: center;
+            margin-right: 16px;
+        }
+
+        /* --------------------------------------------------
+           7. RESPONSIVE MEDIA QUERIES
+           -------------------------------------------------- */
+        @media (max-width: 1024px) {
+            body {
+                overflow-y: auto;
+                height: auto;
+            }
+            .presentation-frame {
+                height: auto;
+                padding: 40px 16px;
+            }
+            .slide {
+                position: relative;
+                height: auto;
+                opacity: 1 !important;
+                transform: none !important;
+                pointer-events: all;
+                display: none;
+                padding: 32px 24px;
+            }
+            .slide.active {
+                display: flex;
+            }
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+            .slide-title {
+                font-size: 2rem;
+            }
+            .slide-divider h2 {
+                font-size: 2.2rem;
+            }
+            footer {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glow-effect"></div>
+    <div class="glow-effect-bottom"></div>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- HEADER SECTION -->
+    <header>
+        <div class="logo">
+            RISER<span>PORTFOLIO</span> <div class="logo-badge">BOOTCAMP SHOWCASE</div>
+        </div>
+        <div class="slide-counter-badge">
+            SLIDE <span id="currentSlideNum">1</span> / <span id="totalSlidesNum">15</span>
+        </div>
+    </header>
+
+    <!-- MAIN SLIDES FRAME -->
+    <main class="presentation-frame">
+
+        <!-- SLIDE 1: Title / Cover Slide -->
+        <div class="slide active" id="slide-1">
+            <div class="slide-divider">
+                <span class="level-tag">Creative Post-Production Showcase</span>
+                <h2>Crafting <span>High-Impact</span><br>Visual Narratives</h2>
+                <hr>
+                <p>Kompilasi Proyek & Eksplorasi Kreatif: Bagaimana Ide Mentah Ditranslasikan Menjadi Strategi Visual yang Mengikat Audiens</p>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: Level 1 - The Foundation -->
+        <div class="slide" id="slide-2">
+            <div class="slide-divider">
+                <span class="level-tag">Level 01</span>
+                <h2>The <span>Foundation</span></h2>
+                <hr>
+                <p>Membentuk gagasan, merancang struktur naskah yang matang, dan mengeksekusi dengan presisi visual yang terarah.</p>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: Mission 1 Basic -->
+        <div class="slide" id="slide-3">
+            <div class="grid-2">
+                <div>
+                    <div class="slide-header">
+                        <span class="slide-tag">Mission 1 Basic</span>
+                        <h2 class="slide-title">Turn Your Ideas into <span>Visual Direction</span></h2>
+                    </div>
+                    <p style="margin-bottom: 24px;">
+                        Fondasi kesuksesan video terletak pada kedisiplinan pra-produksi. Proyek ini melatih saya menyusun konsep narasi yang solid dari aset mentah sebelum beralih ke editor pasca-produksi.
+                    </p>
+                    <div class="quote-box" style="margin-bottom: 24px;">
+                        <p style="font-size: 1.1rem;">
+                            "Merancang alur bercerita yang presisi dengan menetapkan audiens target, tone, mood, dan pesan utama yang koheren."
+                        </p>
+                    </div>
+                    <div class="badge-list">
+                        <div class="badge"><i class="fa-solid fa-anchor"></i> 3S Hook Rules</div>
+                        <div class="badge"><i class="fa-solid fa-gauge"></i> Dynamic Pacing</div>
+                        <div class="badge"><i class="fa-solid fa-flag"></i> Strategic Payoff</div>
+                    </div>
+                </div>
+                <div class="visual-container">
+                    <div class="abstract-graphic" style="flex-direction: column; padding: 32px; justify-content: space-around;">
+                        <!-- Custom Pre-Production Dashboard Graphic inside SVG -->
+                        <svg width="100%" height="200" viewBox="0 0 400 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Hook bar -->
+                            <rect x="20" y="30" width="360" height="36" rx="8" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.08)"/>
+                            <rect x="20" y="30" width="100" height="36" rx="8" fill="var(--primary-glow)" stroke="var(--primary)"/>
+                            <text x="35" y="53" fill="#fff" font-family="'Space Grotesk'" font-size="12" font-weight="bold">HOOK (0-3s)</text>
+                            
+                            <!-- Pacing representation -->
+                            <path d="M20,110 Q50,70 80,110 T140,110 T200,110 T260,110 T320,110 T380,110" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+                            <path d="M20,110 Q50,70 80,110 T140,110" fill="none" stroke="var(--primary)" stroke-width="3" stroke-dasharray="4"/>
+                            <circle cx="140" cy="110" r="5" fill="var(--primary)"/>
+                            <text x="140" y="135" fill="var(--text-muted)" font-family="sans-serif" font-size="11">Dinamika Ritme (Pacing)</text>
+
+                            <!-- Payoff -->
+                            <rect x="280" y="75" width="100" height="30" rx="6" fill="rgba(0, 255, 163, 0.1)" stroke="var(--primary)" stroke-width="1"/>
+                            <text x="303" y="94" fill="var(--primary)" font-family="'Space Grotesk'" font-size="11" font-weight="bold">PAYOFF 🎉</text>
+                        </svg>
+                        <div style="text-align: center; width: 100%;">
+                            <h4 style="font-size: 1rem; color: #fff; margin-bottom: 4px;">Storytelling Engine</h4>
+                            <p style="font-size: 0.85rem;">Struktur skrip tiga babak yang dirancang terarah.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: Mission 2 Basic -->
+        <div class="slide" id="slide-4">
+            <div class="grid-2">
+                <div class="visual-container">
+                    <div class="abstract-graphic" style="padding: 24px;">
+                        <!-- Interactive Timeline mockup with SVGs -->
+                        <div style="width: 100%; display: flex; flex-direction: column; gap: 16px;">
+                            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                                <span style="font-size: 0.85rem; color: var(--primary);"><i class="fa-solid fa-circle"></i> Mobile Workspace</span>
+                                <span style="font-size: 0.85rem; color: var(--text-muted);">CapCut Pro Interface</span>
+                            </div>
+                            <div style="background: rgba(255,255,255,0.01); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; height: 160px; display: flex; align-items: center; justify-content: center;">
+                                <div style="text-align: center;">
+                                    <i class="fa-solid fa-shapes" style="font-size: 2.5rem; color: var(--primary); margin-bottom: 12px;"></i>
+                                    <p style="font-size: 0.85rem; color: #fff;">Adaptive Motion Design</p>
+                                    <p style="font-size: 0.75rem;">Mengatasi limitasi tools internal app</p>
+                                </div>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 3fr; gap: 10px; font-size: 0.8rem;">
+                                <div style="background: rgba(0, 255, 163, 0.1); border: 1px solid var(--primary); padding: 8px; border-radius: 6px; text-align: center; color: var(--primary); font-weight: bold;">
+                                    90% ACC
+                                </div>
+                                <div style="background: rgba(255,255,255,0.03); padding: 8px; border-radius: 6px; display: flex; align-items: center;">
+                                    Keselarasan Eksekusi Visual Direction
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="slide-header">
+                        <span class="slide-tag">Mission 2 Basic</span>
+                        <h2 class="slide-title">CapCut in Action: <span>Translasi Eksekusi</span></h2>
+                    </div>
+                    <p style="margin-bottom: 20px;">
+                        Tantangan terbesar di sini adalah merealisasikan konsep yang rumit ke dalam aplikasi pengeditan mobile (CapCut). Walaupun memiliki keterbatasan perangkat dibanding software desktop, saya berhasil membuktikan ketangkasan eksekusi saya.
+                    </p>
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); padding: 24px; border-radius: 12px;">
+                        <h4 style="color: #fff; margin-bottom: 8px; font-weight: 600;"><i class="fa-solid fa-puzzle-piece" style="color: var(--primary); margin-right: 10px;"></i> Problem Solving Teknis:</h4>
+                        <p style="font-size: 0.95rem;">
+                            Keterbatasan opsi <i>shape</i> dan pengerjaan <i>motion graphic</i> diatasi secara cerdik dengan memaksimalkan fitur keyframe manual dan overlay transparan demi mencapai <strong>tingkat kecocokan visual 90%</strong> dengan blueprint awal.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: Level 2 - Emotional Storytelling -->
+        <div class="slide" id="slide-5">
+            <div class="slide-divider">
+                <span class="level-tag">Level 02</span>
+                <h2>The <span>Emotional</span> Weaver</h2>
+                <hr>
+                <p>Mengeksplorasi teknik menyusun narasi sinematik yang menggerakkan emosi penonton secara sadar, tanpa tergantung pada naskah terstruktur.</p>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: Mission 1 Intermediate -->
+        <div class="slide" id="slide-6">
+            <div class="grid-2">
+                <div>
+                    <div class="slide-header">
+                        <span class="slide-tag">Mission 1 Intermediate</span>
+                        <h2 class="slide-title">Crafting the <span>Narrative Arc</span></h2>
+                    </div>
+                    <p style="margin-bottom: 24px;">
+                        Pada penugasan ini, saya bertanggung jawab mengolah tumpukan footage acak dan minim naskah menjadi sebuah karya film pendek yang koheren beserta video teasernya.
+                    </p>
+                    <div class="quote-box" style="margin-bottom: 24px;">
+                        <p style="font-size: 1.1rem; line-height: 1.6;">
+                            "Tantangannya adalah membangun koneksi emosional dan struktur cerita yang bermakna tanpa panduan script tertulis."
+                        </p>
+                    </div>
+                    <div class="badge-list">
+                        <div class="badge"><i class="fa-solid fa-code-branch"></i> Premiere Pro Pipeline</div>
+                        <div class="badge"><i class="fa-solid fa-clapperboard"></i> 1x Short Film</div>
+                        <div class="badge"><i class="fa-solid fa-compact-disc"></i> 1x Teaser Trailer</div>
+                    </div>
+                </div>
+                <div class="visual-container">
+                    <div class="abstract-graphic" style="padding: 32px; flex-direction: column; justify-content: space-between;">
+                        <div style="width: 100%; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; display: flex; justify-content: space-between;">
+                            <span style="font-size: 0.85rem;"><i class="fa-solid fa-circle" style="color: #ef4444;"></i> Live Monitor</span>
+                            <span style="font-size: 0.85rem; color: var(--primary);">Narrative Assembly Mode</span>
+                        </div>
+                        <svg width="100%" height="150" viewBox="0 0 350 150">
+                            <!-- Film reel mockup -->
+                            <rect x="10" y="20" width="330" height="70" rx="10" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
+                            <rect x="10" y="20" width="110" height="70" fill="rgba(0, 255, 163, 0.05)" stroke="var(--primary)" stroke-width="1"/>
+                            <rect x="120" y="20" width="110" height="70" fill="rgba(255, 255, 255, 0.02)" stroke="rgba(255,255,255,0.1)"/>
+                            <rect x="230" y="20" width="110" height="70" fill="rgba(255, 255, 255, 0.02)" stroke="rgba(255,255,255,0.1)"/>
+                            
+                            <!-- Frame notches -->
+                            <rect x="20" y="25" width="10" height="10" rx="2" fill="var(--primary)"/>
+                            <rect x="130" y="25" width="10" height="10" rx="2" fill="var(--text-muted)"/>
+                            <rect x="240" y="25" width="10" height="10" rx="2" fill="var(--text-muted)"/>
+                            
+                            <text x="25" y="60" fill="#fff" font-family="'Space Grotesk'" font-size="11">INTRO (0-15s)</text>
+                            <text x="135" y="60" fill="var(--text-muted)" font-family="'Space Grotesk'" font-size="11">CLIMAX</text>
+                            <text x="245" y="60" fill="var(--text-muted)" font-family="'Space Grotesk'" font-size="11">RESOLVE</text>
+                        </svg>
+                        <p style="font-size: 0.8rem; text-align: center; color: var(--text-muted);">
+                            Membuat storyboard asimetris dari footage acak.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 7: Intermediate Video Pipeline -->
+        <div class="slide" id="slide-7">
+            <div class="slide-header">
+                <span class="slide-tag">Methodology</span>
+                <h2 class="slide-title">The <span>Four-Stage</span> Video Pipeline</h2>
+            </div>
+            <div class="grid-3">
+                <div class="card-tile">
+                    <div class="icon-box"><i class="fa-solid fa-scissors"></i></div>
+                    <h3>01. Rough & Clean Cut</h3>
+                    <p>Melakukan kurasi ketat untuk menyeleksi klip-klip terbaik, merakit alur kasar, dan memoles sambungan agar perpindahan adegan mengalir secara organik.</p>
+                </div>
+                <div class="card-tile">
+                    <div class="icon-box"><i class="fa-solid fa-volume-high"></i></div>
+                    <h3>02. Sound Design</h3>
+                    <p>Membangun kedalaman emosi adegan menggunakan sound effect lingkungan dan scoring yang seirama dengan pacing cerita.</p>
+                </div>
+                <div class="card-tile">
+                    <div class="icon-box"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                    <h3>03. Aesthetic Grading</h3>
+                    <p>Color grading tingkat lanjut untuk menciptakan atmosfer visual sinematik yang secara instan mewakili mood narasi.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: Level 3 - Post-Production Orchestration -->
+        <div class="slide" id="slide-8">
+            <div class="slide-divider">
+                <span class="level-tag">Level 03</span>
+                <h2>Post-Production <span>Orchestration</span></h2>
+                <hr>
+                <p>Mengelola ekosistem pasca-produksi skala agensi profesional, mengkoordinasikan pertukaran data antar-platform, dan menguasai alur kerja online/offline.</p>
+            </div>
+        </div>
+
+        <!-- SLIDE 9: Mission 1 Advanced -->
+        <div class="slide" id="slide-9">
+            <div class="grid-2">
+                <div>
+                    <div class="slide-header">
+                        <span class="slide-tag">Mission 1 Advanced - Offline Workflow</span>
+                        <h2 class="slide-title">The Architect: <span>Technical Blueprint</span></h2>
+                    </div>
+                    <p style="margin-bottom: 20px;">
+                        Pada simulasi taktis ini, saya berperan sebagai <strong>Senior Video Editor</strong> yang menavigasi tim editorial dalam peluncuran produk minuman kesehatan premium.
+                    </p>
+                    <p style="margin-bottom: 24px;">
+                        Fokus utama saya adalah mendesain jembatan kerja (blueprint) berupa <strong>Photo Board</strong> dan <strong>Moodboard</strong> agar kolaborasi offline dan online editor bebas hambatan teknis.
+                    </p>
+                    <div class="badge-list">
+                        <div class="badge"><i class="fa-solid fa-folder-open"></i> File & Folder Hygiene</div>
+                        <div class="badge"><i class="fa-solid fa-link"></i> Dynamic Linking</div>
+                        <div class="badge"><i class="fa-solid fa-lock"></i> Picture Lock Precision</div>
+                    </div>
+                </div>
+                <div class="visual-container">
+                    <div class="abstract-graphic" style="padding: 24px;">
+                        <!-- Project Structure Tree Mockup -->
+                        <div style="width: 100%; font-family: monospace; font-size: 0.8rem; line-height: 1.8;">
+                            <span style="color: var(--primary); font-weight: bold;"><i class="fa-solid fa-network-wired"></i> PIPELINE_ROOT/</span><br>
+                            &nbsp;&nbsp;├── <span style="color: #ffb86c;"><i class="fa-solid fa-folder"></i> 01_FOOTAGE/</span> (Raw Camera)<br>
+                            &nbsp;&nbsp;├── <span style="color: #ffb86c;"><i class="fa-solid fa-folder"></i> 02_PRE_PROD/</span> (Photoboards, Scripts)<br>
+                            &nbsp;&nbsp;├── <span style="color: #ffb86c;"><i class="fa-solid fa-folder"></i> 03_OFFLINE_CUT/</span> (XML, Project Files)<br>
+                            &nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;└── <span style="color: #fff;"><i class="fa-solid fa-file-code"></i> timeline_picture_locked.xml</span><br>
+                            &nbsp;&nbsp;├── <span style="color: #ffb86c;"><i class="fa-solid fa-folder"></i> 04_ONLINE_POST/</span><br>
+                            &nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;├── <span style="color: #8be9fd;"><i class="fa-solid fa-wave-square"></i> audio_mixdown.omf</span><br>
+                            &nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;└── <span style="color: #bd93f9;"><i class="fa-solid fa-circle-nodes"></i> ae_vfx_composition.aep</span><br>
+                            &nbsp;&nbsp;└── <span style="color: #ffb86c;"><i class="fa-solid fa-folder"></i> 05_DELIVERABLES/</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 10: Advanced Technical Assets -->
+        <div class="slide" id="slide-10">
+            <div class="slide-header">
+                <span class="slide-tag">Technical Specs</span>
+                <h2 class="slide-title">Interoperability <span>& Delivery Files</span></h2>
+            </div>
+            <div class="content-area">
+                <p style="margin-bottom: 24px;">
+                    Mengorkestrasi perakitan aset offline menuju tahap finishing online dengan ketepatan teknis tinggi guna mencegah terjadinya ketidaksesuaian aspek rasio ataupun kerusakan metadata file.
+                </p>
+                <table class="workflow-table">
+                    <thead>
+                        <tr>
+                            <th>File Delivery</th>
+                            <th>Target Platform</th>
+                            <th>Fungsi Utama Pasca-Produksi</th>
+                            <th>Status Eksekusi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Dynamic Link</strong> (.aep)</td>
+                            <td>Adobe After Effects</td>
+                            <td>Integrasi efek visual (VFX) tanpa render ulang</td>
+                            <td><span style="color: var(--primary);"><i class="fa-solid fa-circle-check"></i> Connected</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>XML Metadata</strong> (.xml)</td>
+                            <td>DaVinci Resolve</td>
+                            <td>Konversi timeline non-destruktif untuk pewarnaan presisi</td>
+                            <td><span style="color: var(--primary);"><i class="fa-solid fa-circle-check"></i> Locked & Verified</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>OMF File Format</strong> (.omf)</td>
+                            <td>Adobe Audition</td>
+                            <td>Ekspor multitrack audio untuk penataan musik & foley</td>
+                            <td><span style="color: var(--primary);"><i class="fa-solid fa-circle-check"></i> Prepared</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SLIDE 11: Mission 2 Advanced -->
+        <div class="slide" id="slide-11">
+            <div class="grid-2">
+                <div class="visual-container">
+                    <div class="abstract-graphic" style="flex-direction: column; padding: 24px; gap: 16px;">
+                        <div style="width: 100%; height: 180px; border-radius: 12px; overflow: hidden; position: relative;">
+                            <div style="position: absolute; top: 12px; left: 12px; background: rgba(0,0,0,0.7); padding: 4px 10px; border-radius: 4px; font-size: 0.75rem; color: var(--primary); font-family: monospace;">
+                                DA VINCI RESOLVE GRADING MODE
+                            </div>
+                            <!-- Simple SVG depicting waveform / histogram color representation -->
+                            <svg width="100%" height="100%" viewBox="0 0 300 150" style="background: #000;">
+                                <path d="M10,130 C40,90 70,120 100,50 C130,120 160,110 190,140 C220,10 250,90 290,120" fill="none" stroke="#ff3e3e" stroke-width="1.5"/>
+                                <path d="M10,135 C40,85 70,115 100,45 C130,115 160,105 190,135 C220,5 250,85 290,115" fill="none" stroke="#00ffa3" stroke-width="1.5"/>
+                                <path d="M10,140 C40,80 70,110 100,40 C130,110 160,100 190,130 C220,0 250,80 290,110" fill="none" stroke="#3e8aff" stroke-width="1.5"/>
+                            </svg>
+                        </div>
+                        <div class="badge-list" style="justify-content: center;">
+                            <span class="badge"><i class="fa-solid fa-eye"></i> VFX</span>
+                            <span class="badge"><i class="fa-solid fa-sliders"></i> Color grading</span>
+                            <span class="badge"><i class="fa-solid fa-music"></i> Mastering</span>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="slide-header">
+                        <span class="slide-tag">Mission 2 Advanced - Online Workflow</span>
+                        <h2 class="slide-title">The Polishing Master: <span>Seamless Finishing</span></h2>
+                    </div>
+                    <p style="margin-bottom: 20px;">
+                        Pada tahap ini, saya memproses seluruh material online yang telah dipersiapkan. Semua keputusan polesan estetika tunduk penuh pada skema awal *Moodboard* yang telah dirancang sebelumnya.
+                    </p>
+                    <p style="margin-bottom: 20px;">
+                        Mengingat project video campaign produk ini tidak dibekali naskah konvensional, saya kembali merangkai alur penceritaan yang menarik audiens secara dinamis dengan menganalisis intrik visual dari footage yang tersedia.
+                    </p>
+                    <div style="background: rgba(0, 255, 163, 0.05); border: 1px solid var(--primary); padding: 16px; border-radius: 12px; font-size: 0.95rem;">
+                        <i class="fa-solid fa-lightbulb" style="color: var(--primary); margin-right: 8px;"></i>
+                        <strong>Akselerasi Skill:</strong> Mempelajari pengoperasian color grading profesional di DaVinci Resolve dalam waktu singkat dengan hasil akhir berstandar industri.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 12: Reflection & Evolution -->
+        <div class="slide" id="slide-12">
+            <div class="slide-divider">
+                <span class="level-tag">Final Chapter</span>
+                <h2>Reflection & <span>Growth</span></h2>
+                <hr>
+                <p>Bagaimana sebuah proses pembelajaran intensif di Bootcamp menggeser paradigma berpikir saya menjadi seorang profesional sejati.</p>
+            </div>
+        </div>
+
+        <!-- SLIDE 13: Reflection Detail -->
+        <div class="slide" id="slide-13">
+            <div class="grid-2">
+                <div>
+                    <div class="slide-header">
+                        <span class="slide-tag">Riser Testimony</span>
+                        <h2 class="slide-title">Menyempurnakan Celah Demi <span>Melahirkan Karya Besar</span></h2>
+                    </div>
+                    <p style="margin-bottom: 20px; font-size: 1.1rem; font-weight: 500; color: #fff;">
+                        Selama mengikuti program Bootcamp Video Editor di Harisenin, saya ditantang untuk keluar dari zona nyaman teknik pengeditan kasual.
+                    </p>
+                    <p style="margin-bottom: 20px;">
+                        Sekalipun saya telah memiliki bekal pengalaman pengeditan sebelumnya, saya menyadari masih banyak celah yang perlu ditambal. Terutama dalam hal standardisasi alur kerja teknis agensi, pemahaman narasi yang tajam tanpa naskah, serta efisiensi kolaborasi tim.
+                    </p>
+                    <div class="quote-box">
+                        <p style="font-size: 1.1rem;">
+                            "Harisenin Bootcamp membantu saya memoles celah-celah skill tersebut agar menjadi lebih matang dan siap bersaing di kancah industri profesional global."
+                        </p>
+                    </div>
+                </div>
+                <div class="visual-container">
+                    <div class="abstract-graphic" style="padding: 32px; flex-direction: column; justify-content: center; gap: 24px; text-align: center;">
+                        <i class="fa-solid fa-user-graduate" style="font-size: 4rem; color: var(--primary);"></i>
+                        <div>
+                            <h3 style="margin-bottom: 8px;">The Evolution</h3>
+                            <p style="font-size: 0.9rem;">From a passionate editor to a calculated, strategic creative storyteller.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 14: Key Takeaways Summary -->
+        <div class="slide" id="slide-14">
+            <div class="slide-header">
+                <span class="slide-tag">Key Takeaways</span>
+                <h2 class="slide-title">Paradigm <span>Shift</span></h2>
+            </div>
+            <div class="grid-3">
+                <div class="card-tile">
+                    <div class="icon-box"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                    <h3>Technical Maturity</h3>
+                    <p>Memahami bahwa orkestrasi file terstruktur (XML, OMF, Dynamic Links) menghemat waktu produksi sebesar 50% dibandingkan alur kerja tradisional.</p>
+                </div>
+                <div class="card-tile">
+                    <div class="icon-box"><i class="fa-solid fa-compass"></i></div>
+                    <h3>Story First, Tools Later</h3>
+                    <p>Fidelitas visual direction adalah kompas. Editor yang hebat bukan sekadar lihai menggunakan software, melainkan mampu meramu cerita walau tanpa skrip.</p>
+                </div>
+                <div class="card-tile">
+                    <div class="icon-box"><i class="fa-solid fa-handshake"></i></div>
+                    <h3>Enterprise Readiness</h3>
+                    <p>Kini saya siap berkolaborasi dalam proyek skala besar dengan pipeline terstandardisasi yang biasa diterapkan oleh agensi-agensi kreatif multinasional.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 15: Outro / Contact -->
+        <div class="slide" id="slide-15">
+            <div class="slide-divider">
+                <span class="level-tag" style="margin-bottom: 24px;">Mari Berkolaborasi</span>
+                <h2 style="font-size: 3rem; margin-bottom: 16px;">Let's Create <span>Immersive Work</span> Together</h2>
+                <p style="margin-bottom: 40px; font-size: 1.1rem;">Saya siap mengimplementasikan standar industri pasca-produksi ini ke proyek kreatif Anda selanjutnya.</p>
+                
+                <div style="display: inline-flex; flex-direction: column; gap: 16px; text-align: left; background: rgba(255,255,255,0.02); padding: 32px; border-radius: 16px; border: 1px solid var(--border-color); min-width: 320px;">
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <i class="fa-solid fa-envelope" style="color: var(--primary); font-size: 1.2rem; width: 24px;"></i>
+                        <span style="font-size: 1rem;">editor@risershowcase.com</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <i class="fa-brands fa-linkedin" style="color: var(--primary); font-size: 1.2rem; width: 24px;"></i>
+                        <span style="font-size: 1rem;">linkedin.com/in/risereditor</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <i class="fa-brands fa-github" style="color: var(--primary); font-size: 1.2rem; width: 24px;"></i>
+                        <span style="font-size: 1rem;">github.com/riser-creative</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER SECTION -->
+    <footer>
+        <div class="nav-tip">
+            <i class="fa-solid fa-keyboard" style="color: var(--primary); margin-right: 6px;"></i> Gunakan tombol panah kiri/kanan pada keyboard
+        </div>
+        <div class="nav-controls">
+            <button class="nav-btn" id="prevBtn" title="Slide Sebelumnya" disabled>
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button class="nav-btn" id="nextBtn" title="Slide Selanjutnya">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE SLIDE CONTROLLER JAVASCRIPT -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slides = document.querySelectorAll('.slide');
+            const totalSlides = slides.length;
+            let currentSlideIndex = 0;
+
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const currentSlideNumLabel = document.getElementById('currentSlideNum');
+            const totalSlidesNumLabel = document.getElementById('totalSlidesNum');
+            const progressBar = document.getElementById('progressBar');
+
+            // Initialize total slide counter
+            totalSlidesNumLabel.textContent = totalSlides;
+
+            // Render current state
+            function updateSlideView() {
+                slides.forEach((slide, index) => {
+                    if (index === currentSlideIndex) {
+                        slide.classList.add('active');
+                    } else {
+                        slide.classList.remove('active');
+                    }
+                });
+
+                // Update text elements
+                currentSlideNumLabel.textContent = currentSlideIndex + 1;
+
+                // Update buttons interactive state
+                prevBtn.disabled = currentSlideIndex === 0;
+                nextBtn.disabled = currentSlideIndex === totalSlides - 1;
+
+                // Calculate progress bar width
+                const progressPercentage = ((currentSlideIndex + 1) / totalSlides) * 100;
+                progressBar.style.width = `${progressPercentage}%`;
+            }
+
+            // Slide Navigation Functions
+            function nextSlide() {
+                if (currentSlideIndex < totalSlides - 1) {
+                    currentSlideIndex++;
+                    updateSlideView();
+                }
+            }
+
+            function prevSlide() {
+                if (currentSlideIndex > 0) {
+                    currentSlideIndex--;
+                    updateSlideView();
+                }
+            }
+
+            // Event Listeners for Buttons
+            nextBtn.addEventListener('click', nextSlide);
+            prevBtn.addEventListener('click', prevSlide);
+
+            // Event Listeners for Keyboard Navigation
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'ArrowRight' || event.key === ' ' || event.key === 'Enter') {
+                    event.preventDefault();
+                    nextSlide();
+                } else if (event.key === 'ArrowLeft') {
+                    event.preventDefault();
+                    prevSlide();
+                }
+            });
+
+            // Touch Swipe Support for Mobile Devices
+            let touchStartX = 0;
+            let touchEndX = 0;
+
+            document.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+
+            document.addEventListener('touchend', (e) => {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipeGesture();
+            }, { passive: true });
+
+            function handleSwipeGesture() {
+                const swipeThreshold = 50; // Minimum distance to register swipe
+                if (touchStartX - touchEndX > swipeThreshold) {
+                    nextSlide(); // Swipe Left -> Go to Next Slide
+                } else if (touchEndX - touchStartX > swipeThreshold) {
+                    prevSlide(); // Swipe Right -> Go to Prev Slide
+                }
+            }
+
+            // Init call
+            updateSlideView();
+        });
+    </script>
+</body>
+</html>
